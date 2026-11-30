@@ -26,7 +26,7 @@ jobs:
           mkdir -p app/src/main/assets/ruffle
           tar -xzf ruffle-rs-ruffle-0.8.0.tgz
           cp -R package/* app/src/main/assets/ruffle/
-          cp swf-inspection-artifact/bomberman-slow.swf app/src/main/assets/bomberman.swf
+          cp swf-inspection-artifact/bomberman-christmas.swf app/src/main/assets/bomberman.swf
           test -f app/src/main/assets/ruffle/ruffle.js
           test -f app/src/main/assets/bomberman.swf
       - uses: gradle/actions/setup-gradle@v4
@@ -94,6 +94,13 @@ jobs:
           java -Xmx3G -jar "$JAR" -importScript bomberman.swf bomberman-slow.swf swf-inspection/scripts
           test -s bomberman-slow.swf
           cp bomberman-slow.swf swf-inspection/bomberman-slow.swf
+      - name: Import Christmas graphics into SWF
+        run: |
+          JAR="$(find ffdec -name 'ffdec.jar' -o -name 'ffdec-cli.jar' | head -1)"
+          python3 tools/christmasify.py swf-inspection/shapes
+          java -Xmx3G -jar "$JAR" -importShapes bomberman-slow.swf bomberman-christmas.swf swf-inspection/shapes
+          test -s bomberman-christmas.swf
+          cp bomberman-christmas.swf swf-inspection/bomberman-christmas.swf
           java -Xmx3G -jar "$JAR" -dumpSWF bomberman-slow.swf > swf-inspection/bomberman-slow-dump.txt
       - name: Print exported ActionScript and asset inventory
         run: |
