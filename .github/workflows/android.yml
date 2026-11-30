@@ -65,13 +65,7 @@ jobs:
           done < <(find swf-inspection/scripts -type f -name '*.as' -print0 | sort -z)
           echo
           echo "===== EXPORTED IMAGE AND SHAPE FILES ====="
-          find swf-inspection -type f | grep -Ei '\\.(png|jpg|jpeg|gif|svg|bmp)
-        with:
-          name: bomberko-swf-inspection
-          path: swf-inspection/
-          if-no-files-found: error
-          retention-days: 7
- | sort || true
+          find swf-inspection -type f | grep -Ei 'png|jpg|jpeg|gif|svg|bmp' | sort || true
           echo
           echo "===== SCRIPT KEYWORD SCAN ====="
           grep -RniE 'enemy|speed|velocity|move|random|timer|ai|player|bomb' swf-inspection/scripts || true
