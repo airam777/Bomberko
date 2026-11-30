@@ -20,6 +20,40 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download FFDec and create slower-enemy SWF
+        run: |
+          curl -L --fail -o ffdec.zip https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version26.6.0/ffdec_26.6.0.zip
+          unzip -q ffdec.zip -d ffdec
+          JAR="$(find ffdec -name 'ffdec.jar' -o -name 'ffdec-cli.jar' | head -1)"
+          mkdir -p swf-inspection
+          java -Xmx3G -jar "$JAR" -onerror ignore -export all swf-inspection bomberman.swf
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("swf-inspection/scripts/frame_6/DoAction.as")
+          code = p.read_text()
+          marker = 'if(players == "1")'
+          start = code.find(marker)
+          if start < 0:
+              raise SystemExit("Enemy AI block not found")
+          opening = code.find("{", start + len(marker))
+          depth = 0
+          closing = -1
+          for i in range(opening, len(code)):
+              if code[i] == "{":
+                  depth += 1
+              elif code[i] == "}":
+                  depth -= 1
+                  if depth == 0:
+                      closing = i
+                      break
+          if closing < 0:
+              raise SystemExit("Enemy AI block closing brace not found")
+          inner = code[opening + 1:closing]
+          code = code[:opening + 1] + '\n   if(random("3") == "0")\n   {' + inner + '\n   }\n' + code[closing:]
+          p.write_text(code)
+          PY
+          java -Xmx3G -jar "$JAR" -importScript bomberman.swf bomberman-slow.swf swf-inspection/scripts
+          test -s bomberman-slow.swf
       - name: Prepare static game
         run: |
           mkdir -p site/ruffle
@@ -27,7 +61,7 @@ jobs:
           cp app/src/main/assets/style.css site/style.css
           cp app/src/main/assets/game.js site/game.js
           cp app/src/main/assets/audio.js site/audio.js
-          cp bomberman.swf site/bomberman.swf
+          cp bomberman-slow.swf site/bomberman.swf
           npm pack @ruffle-rs/ruffle@0.8.0
           tar -xzf ruffle-rs-ruffle-0.8.0.tgz
           cp -R package/* site/ruffle/
