@@ -59,6 +59,8 @@
       event.preventDefault();
       button.setPointerCapture(event.pointerId);
       press(key, event.pointerId);
+      if (key === 'Tab' || key === 'Delete') window.bomberAudio?.bombPlaced();
+      else window.bomberAudio?.unlock();
     });
     const finish = event => release(key, event.pointerId);
     button.addEventListener('pointerup', finish);
@@ -87,7 +89,7 @@
     game.appendChild(player);
     player.ruffle().load('bomberman.swf').then(() => {
       player.focus();
-      status.textContent = 'Hra načítaná · Hráč 1: WASD + Delete · Hráč 2: šípky + Tab';
+      status.textContent = 'Hra načítaná · Hráč 1: WASD + bomba · Hráč 2: šípky + bomba';
       setTimeout(() => status.style.opacity = '0', 7000);
     }).catch(error => {
       status.textContent = 'Hru sa nepodarilo spustiť: ' + error;
