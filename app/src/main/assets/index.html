@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101820"><title>Bomberko</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="gameShell">
+  <div id="status">Načítavam hru…</div>
+  <div id="game"></div>
+  <section class="controls left" aria-label="Hráč 1">
+    <div class="pad">
+      <button data-key="w" class="up">▲</button><button data-key="a" class="leftKey">◀</button><button data-key="s" class="down">▼</button><button data-key="d" class="rightKey">▶</button>
+    </div>
+    <button class="bomb" data-key="Delete">BOMBA</button>
+  </section>
+  <section class="controls right" aria-label="Hráč 2">
+    <div class="pad">
+      <button data-key="ArrowUp" class="up">▲</button><button data-key="ArrowLeft" class="leftKey">◀</button><button data-key="ArrowDown" class="down">▼</button><button data-key="ArrowRight" class="rightKey">▶</button>
+    </div>
+    <button class="bomb" data-key="Tab">BOMBA</button>
+  </section>
+  <button id="reload" title="Znovu načítať">↻</button>
+</main>
+<script src="ruffle/ruffle.js"></script><script src="game.js"></script>
+</body></html>
