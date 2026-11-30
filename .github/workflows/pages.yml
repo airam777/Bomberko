@@ -53,7 +53,9 @@ jobs:
           p.write_text(code)
           PY
           java -Xmx3G -jar "$JAR" -importScript bomberman.swf bomberman-slow.swf swf-inspection/scripts
-          test -s bomberman-slow.swf
+          python3 tools/christmasify.py swf-inspection/shapes
+          java -Xmx3G -jar "$JAR" -importShapes bomberman-slow.swf bomberman-christmas.swf swf-inspection/shapes
+          test -s bomberman-christmas.swf
       - name: Prepare static game
         run: |
           mkdir -p site/ruffle
@@ -61,7 +63,7 @@ jobs:
           cp app/src/main/assets/style.css site/style.css
           cp app/src/main/assets/game.js site/game.js
           cp app/src/main/assets/audio.js site/audio.js
-          cp bomberman-slow.swf site/bomberman.swf
+          cp bomberman-christmas.swf site/bomberman.swf
           npm pack @ruffle-rs/ruffle@0.8.0
           tar -xzf ruffle-rs-ruffle-0.8.0.tgz
           cp -R package/* site/ruffle/
