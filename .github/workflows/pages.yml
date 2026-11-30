@@ -1,4 +1,4 @@
-name: Bomberko browser preview (environment-free test)
+name: Bomberko browser preview
 
 on:
   push:
@@ -17,8 +17,6 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
     steps:
       - name: Checkout
         uses: actions/checkout@v4
