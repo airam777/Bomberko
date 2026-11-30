@@ -5,9 +5,14 @@ on:
     branches: [android-apk, bomberko-retro-upgrade]
 jobs:
   build:
+    needs: inspect-swf
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bomberko-swf-inspection
+          path: swf-inspection-artifact
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -21,7 +26,7 @@ jobs:
           mkdir -p app/src/main/assets/ruffle
           tar -xzf ruffle-rs-ruffle-0.8.0.tgz
           cp -R package/* app/src/main/assets/ruffle/
-          cp bomberman.swf app/src/main/assets/bomberman.swf
+          cp swf-inspection-artifact/bomberman-slow.swf app/src/main/assets/bomberman.swf
           test -f app/src/main/assets/ruffle/ruffle.js
           test -f app/src/main/assets/bomberman.swf
       - uses: gradle/actions/setup-gradle@v4
