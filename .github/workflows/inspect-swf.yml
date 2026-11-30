@@ -1,0 +1,33 @@
+name: Inspect original Bomberko SWF
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Download FFDec
+        run: |
+          curl -L --fail -o ffdec.zip https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version26.6.0/ffdec_26.6.0.zip
+          unzip -q ffdec.zip -d ffdec
+          find ffdec -maxdepth 3 -type f | head -40
+      - name: Export scripts and game assets
+        run: |
+          JAR="$(find ffdec -name 'ffdec.jar' -o -name 'ffdec-cli.jar' | head -1)"
+          test -n "$JAR"
+          mkdir -p swf-inspection
+          java -Xmx3G -jar "$JAR" -onerror ignore -export all swf-inspection bomberman.swf
+          java -Xmx3G -jar "$JAR" -dumpSWF bomberman.swf > swf-inspection/dump.txt
+          find swf-inspection -type f | sort > swf-inspection/file-list.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bomberko-swf-inspection
+          path: swf-inspection/
+          if-no-files-found: error
+          retention-days: 7
