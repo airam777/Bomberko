@@ -1,0 +1,52 @@
+name: Bomberko browser preview
+
+on:
+  push:
+    branches: [android-apk]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare static game
+        run: |
+          mkdir -p site/ruffle
+          cp app/src/main/assets/index.html site/index.html
+          cp app/src/main/assets/style.css site/style.css
+          cp app/src/main/assets/game.js site/game.js
+          cp app/src/main/assets/audio.js site/audio.js
+          cp bomberman.swf site/bomberman.swf
+          npm pack @ruffle-rs/ruffle@0.8.0
+          tar -xzf ruffle-rs-ruffle-0.8.0.tgz
+          cp -R package/* site/ruffle/
+          test -f site/index.html
+          test -f site/bomberman.swf
+          test -f site/ruffle/ruffle.js
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
