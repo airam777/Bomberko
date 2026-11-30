@@ -55,6 +55,41 @@ jobs:
           java -Xmx3G -jar "$JAR" -onerror ignore -export all swf-inspection bomberman.swf
           java -Xmx3G -jar "$JAR" -dumpSWF bomberman.swf > swf-inspection/dump.txt
           find swf-inspection -type f | sort > swf-inspection/file-list.txt
+      - name: Create slower-enemy SWF variant
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("swf-inspection/scripts/frame_6/DoAction.as")
+          code = p.read_text()
+          marker = 'if(players == "1")'
+          start = code.find(marker)
+          if start < 0:
+              raise SystemExit("Enemy AI block not found")
+          opening = code.find("{", start + len(marker))
+          if opening < 0:
+              raise SystemExit("Enemy AI block opening brace not found")
+          depth = 0
+          closing = -1
+          for i in range(opening, len(code)):
+              if code[i] == "{":
+                  depth += 1
+              elif code[i] == "}":
+                  depth -= 1
+                  if depth == 0:
+                      closing = i
+                      break
+          if closing < 0:
+              raise SystemExit("Enemy AI block closing brace not found")
+          inner = code[opening + 1:closing]
+          code = code[:opening + 1] + '\n   if(random("3") == "0")\n   {' + inner + '\n   }\n' + code[closing:]
+          p.write_text(code)
+          print("Enemy movement is now evaluated on roughly one in three game ticks.")
+          PY
+          JAR="$(find ffdec -name 'ffdec.jar' -o -name 'ffdec-cli.jar' | head -1)"
+          java -Xmx3G -jar "$JAR" -importScript bomberman.swf bomberman-slow.swf swf-inspection/scripts
+          test -s bomberman-slow.swf
+          cp bomberman-slow.swf swf-inspection/bomberman-slow.swf
+          java -Xmx3G -jar "$JAR" -dumpSWF bomberman-slow.swf > swf-inspection/bomberman-slow-dump.txt
       - name: Print exported ActionScript and asset inventory
         run: |
           echo "===== EXPORTED ACTIONSCRIPT ====="
