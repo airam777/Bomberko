@@ -1,6 +1,8 @@
 name: Inspect original Bomberko SWF
 on:
   workflow_dispatch:
+  push:
+    branches: [android-apk]
 permissions:
   contents: read
 jobs:
