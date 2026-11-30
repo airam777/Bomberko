@@ -17,7 +17,6 @@
     const k = keyInfo(key);
     const ev = new KeyboardEvent(type, {key:k.key, code:k.code, keyCode:k.keyCode, which:k.keyCode, bubbles:true, cancelable:true});
     player.dispatchEvent(ev);
-    document.dispatchEvent(new KeyboardEvent(type, {key:k.key, code:k.code, keyCode:k.keyCode, which:k.keyCode, bubbles:true, cancelable:true}));
   }
   function press(key) { if (!active.has(key)) { active.set(key, true); send(key,'keydown'); } }
   function release(key) { if (active.has(key)) { active.delete(key); send(key,'keyup'); } }
