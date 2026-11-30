@@ -21,7 +21,9 @@ jobs:
           mkdir -p app/src/main/assets/ruffle
           tar -xzf ruffle-rs-ruffle-0.8.0.tgz
           cp -R package/* app/src/main/assets/ruffle/
+          cp bomberman.swf app/src/main/assets/bomberman.swf
           test -f app/src/main/assets/ruffle/ruffle.js
+          test -f app/src/main/assets/bomberman.swf
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
