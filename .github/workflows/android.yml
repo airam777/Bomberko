@@ -55,6 +55,26 @@ jobs:
           java -Xmx3G -jar "$JAR" -onerror ignore -export all swf-inspection bomberman.swf
           java -Xmx3G -jar "$JAR" -dumpSWF bomberman.swf > swf-inspection/dump.txt
           find swf-inspection -type f | sort > swf-inspection/file-list.txt
+      - name: Print exported ActionScript and asset inventory
+        run: |
+          echo "===== EXPORTED ACTIONSCRIPT ====="
+          while IFS= read -r -d '' f; do
+            echo
+            echo "===== FILE: $f ====="
+            cat "$f"
+          done < <(find swf-inspection/scripts -type f -name '*.as' -print0 | sort -z)
+          echo
+          echo "===== EXPORTED IMAGE AND SHAPE FILES ====="
+          find swf-inspection -type f | grep -Ei '\\.(png|jpg|jpeg|gif|svg|bmp)
+        with:
+          name: bomberko-swf-inspection
+          path: swf-inspection/
+          if-no-files-found: error
+          retention-days: 7
+ | sort || true
+          echo
+          echo "===== SCRIPT KEYWORD SCAN ====="
+          grep -RniE 'enemy|speed|velocity|move|random|timer|ai|player|bomb' swf-inspection/scripts || true
       - uses: actions/upload-artifact@v4
         with:
           name: bomberko-swf-inspection
