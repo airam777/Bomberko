@@ -2,7 +2,7 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [android-apk]
+    branches: [android-apk, bomberko-retro-upgrade]
 jobs:
   build:
     runs-on: ubuntu-latest
