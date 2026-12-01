@@ -89,7 +89,7 @@
     game.appendChild(player);
     player.ruffle().load('bomberman.swf').then(() => {
       player.focus();
-      status.textContent = 'Hra načítaná · Hráč 1: WASD + bomba · Hráč 2: šípky + bomba';
+      status.textContent = 'Hra načítaná · Hráč 1: šípky + bomba · Hráč 2: WASD + bomba';
       setTimeout(() => status.style.opacity = '0', 7000);
     }).catch(error => {
       status.textContent = 'Hru sa nepodarilo spustiť: ' + error;
