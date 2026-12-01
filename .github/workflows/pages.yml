@@ -29,6 +29,7 @@ jobs:
           java -Xmx3G -jar "$JAR" -onerror ignore -export all swf-inspection bomberman.swf
           python3 - <<'PY'
           from pathlib import Path
+          # Keep AI decisions active every game tick, but pace actual tile movement.
           p = Path("swf-inspection/scripts/frame_6/DoAction.as")
           code = p.read_text()
           marker = 'if(players == "1")'
@@ -36,21 +37,43 @@ jobs:
           if start < 0:
               raise SystemExit("Enemy AI block not found")
           opening = code.find("{", start + len(marker))
-          depth = 0
-          closing = -1
-          for i in range(opening, len(code)):
-              if code[i] == "{":
-                  depth += 1
-              elif code[i] == "}":
-                  depth -= 1
-                  if depth == 0:
-                      closing = i
-                      break
-          if closing < 0:
-              raise SystemExit("Enemy AI block closing brace not found")
-          inner = code[opening + 1:closing]
-          code = code[:opening + 1] + '\n   if(random("3") == "0")\n   {' + inner + '\n   }\n' + code[closing:]
+          movement_start = code.find('   if(MR == "1")', opening)
+          bomb_start = code.find('   if(bomb2on == "0" and DB == "1")', movement_start)
+          if opening < 0 or movement_start < 0 or bomb_start < 0:
+              raise SystemExit("Could not isolate AI movement section")
+          movement = code[movement_start:bomb_start]
+          indented = "\n".join(("   " + line if line.strip() else line) for line in movement.splitlines())
+          paced = ('   if((MR == "1" or ML == "1" or MU == "1" or MD == "1") and getTimer() >= aiNextMove)\n'
+                   '   {\n' + indented + '\n'
+                   '      aiNextMove = getTimer() + "200";\n'
+                   '   }\n')
+          code = code[:movement_start] + paced + code[bomb_start:]
           p.write_text(code)
+          # Reset all AI state at the beginning of every round.
+          p = Path("swf-inspection/scripts/frame_5/DoAction.as")
+          code = p.read_text()
+          marker = 'bomb2on = "0";'
+          if marker not in code:
+              raise SystemExit("Round initialization point not found")
+          init = ('\nM = "0";\nMR = "0";\nML = "0";\nMU = "0";\n'
+                  'MD = "0";\nDB = "0";\naiNextMove = getTimer();')
+          code = code.replace(marker, marker + init, 1)
+          p.write_text(code)
+          # WASD and Tab belong to player 2 only; in one-player mode they must not steer the AI.
+          folder = Path("swf-inspection/scripts/DefineButton2_147")
+          for key in ("a", "d", "w", "s", "Tab"):
+              matches = list(folder.glob(f"BUTTONCONDACTION on(keyPress {key}).as"))
+              if len(matches) != 1:
+                  raise SystemExit(f"Expected one key handler for {key}, found {len(matches)}")
+              p = matches[0]
+              src = p.read_text()
+              op, cl = src.find("{"), src.rfind("}")
+              if op < 0 or cl <= op:
+                  raise SystemExit(f"Invalid key handler: {p}")
+              if 'if(players == "2")' not in src:
+                  src = src[:op+1] + '\n   if(players == "2")\n   {' + src[op+1:cl] + '\n   }\n' + src[cl:]
+              p.write_text(src)
+          print("AI decisions remain responsive; enemy moves at most once per 200 ms; player-2 keys are disabled in single-player mode.")
           PY
           java -Xmx3G -jar "$JAR" -importScript bomberman.swf bomberman-slow.swf swf-inspection/scripts
           python3 tools/christmasify.py swf-inspection/shapes
